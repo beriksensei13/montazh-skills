@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Astronaut loop</title>
+<style>
+html,body{margin:0;height:100%;background:#030206;overflow:hidden}
+body{display:grid;place-items:center}
+canvas{display:block;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920" role="img" aria-label="Астронавт Жердің үстінде қалқып жүр, жанынан спутник ұшып өтеді"></canvas>
+<script>
+'use strict';
+// Бүкіл сурет — t∈[0,1) фазасының таза функциясы. t=0 мен t=1 бірдей, сондықтан тігіс жоқ.
+const DURATION=6000, W=1080, H=1920, TAU=Math.PI*2;
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+const sin=Math.sin, cos=Math.cos;
+const S=(t,n=1,p=0)=>sin(TAU*(n*t+p));
+const lerp=(a,b,f)=>a+(b-a)*f;
+const fract=x=>x-Math.floor(x);
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+const EARTH={x:540,y:1290+1500,r:1500}, SUN_A=0.235;      // күн — көкжиектегі нүкте
+const cam=t=>({x:S(t),y:S(t,1,.25)});                     // жұмсақ камера; әр қабат оны өз күшімен алады
+const PAR={far:7,mid:22,near:48};
+
+/* ---------- WebGL: тұмандық, Жер, атмосфера ---------- */
+const glc=document.createElement('canvas');glc.width=W;glc.height=H;
+const gl=glc.getContext('webgl',{alpha:false,antialias:false});
+let draw3=null;
+if(gl){
+const FS=`precision highp float;
+uniform float t; uniform vec2 far; uniform vec3 E; uniform float sunA;
+const float TAU=6.2831853;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p,float per){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
+ float x0=mod(i.x,per),x1=mod(i.x+1.,per);
+ return mix(mix(h(vec2(x0,i.y)),h(vec2(x1,i.y)),f.x),mix(h(vec2(x0,i.y+1.)),h(vec2(x1,i.y+1.)),f.x),f.y);}
+float fbm(vec2 p,float per){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(p,per);p=p*2.+vec2(0.,17.);per*=2.;a*=.5;}return s;}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x,1920.-gl_FragCoord.y);
+ vec2 q=(p-E.xy)/E.z; q.y=-q.y; float r=length(q);
+ vec2 sd=vec2(sin(sunA),cos(sunA));
+ float ds=length(q-sd);
+ vec3 col=vec3(.012,.008,.022);
+ // тұмандық
+ vec2 np=(p-far)/520.; vec2 w=.10*vec2(cos(TAU*t),sin(TAU*t));
+ float n1=fbm(np+vec2(3.,40.)+w,4096.);
+ float n2=fbm(np*1.4+vec2(9.,70.)+n1*1.6-w,4096.);
+ float band=exp(-pow((p.x*.55+p.y*.8-960.)/520.,2.));
+ float neb=smoothstep(.38,.85,n2)*(.35+band);
+ col+=vec3(.50,.13,.025)*neb*.62+vec3(.12,.03,.13)*smoothstep(.35,.8,n1)*.42;
+ col*=1.-.35*smoothstep(.45,.75,fbm(np*2.+vec2(30.,12.),4096.));
+ float near=exp(-ds*ds*7.);
+ if(r<1.){
+  vec3 n=vec3(q,sqrt(1.-r*r));
+  float c=cos(.2),s=sin(.2);
+  vec3 m=vec3(c*n.x-s*n.y,s*n.x+c*n.y,n.z);
+  float P=.80;                                     // 6 секундта дәл бір плитка (~46°)
+  vec2 uv=vec2(atan(m.z,m.y)/P-t, asin(m.x)/P+5.)*4.;
+  float e=fbm(uv,4.)+.10*(fbm(uv*4.,16.)-.5);
+  float land=smoothstep(.475,.50,e);
+  float coast=exp(-pow((e-.487)/.009,2.));
+  float facing=smoothstep(.02,.45,n.z);
+  vec3 g=mix(vec3(.008,.034,.085),vec3(.034,.026,.040),land);
+  g+=vec3(.05,.02,.02)*land*fbm(uv*8.,32.);
+  // қала оттары
+  float cl=smoothstep(.50,.72,fbm(uv*3.+vec2(0.,50.),12.))*land;
+  float city=0.;
+  for(int k=0;k<2;k++){float N=k==0?30.:58.;vec2 cu=uv*N;vec2 id=floor(cu);id.x=mod(id.x,4.*N);
+   float rr=h(id+float(k)*77.);vec2 o=fract(cu)-.5-.5*(vec2(h(id+9.),h(id+21.))-.5);
+   city+=smoothstep(.34,.0,length(o))*step(1.-.75*cl,rr)*(.5+rr);}
+  g+=vec3(1.,.47,.12)*(city*1.0+cl*.16)*facing;
+  g+=vec3(1.,.36,.06)*coast*.20*facing;
+  // бұлттар
+  vec2 cuv=uv+vec2(0.,30.);
+  float cw=fbm(cuv*2.,8.);
+  float cd=smoothstep(.47,.80,fbm(cuv*vec2(2.,1.5)+vec2(0.,cw*2.2),8.));
+  float lit=exp(-ds*2.6);
+  g=mix(g,vec3(.10,.12,.19)+vec3(1.1,.42,.12)*lit*.75,cd*.75);
+  g+=vec3(.75,.22,.04)*lit*.13;
+  // атмосфера, ішкі жағы
+  float fr=1.-n.z;
+  g=mix(g,vec3(.55,.17,.04)*(.35+1.3*near),smoothstep(.70,1.,fr)*.8);
+  g+=vec3(1.,.40,.08)*pow(fr,9.)*(.35+1.5*near);
+  col=g;
+ }
+ float d=(r-1.)*E.z;                                // жиектен қашықтық, px
+ float o=max(d,0.);
+ float amp=.42+1.5*near;
+ col+=vec3(1.,.42,.09)*exp(-o/26.)*amp*step(0.,d)*.75;
+ col+=vec3(.9,.24,.04)*exp(-o/120.)*amp*step(0.,d)*.36;
+ col+=vec3(1.,.72,.42)*exp(-pow(d/3.2,2.))*(.45+1.4*near);
+ // күн
+ float sp=ds*E.z, pu=1.+.05*sin(TAU*t);
+ col+=vec3(1.,.80,.55)*exp(-sp*sp/900.)*1.6*pu;
+ col+=vec3(1.,.42,.10)*(exp(-sp/85.)*.75+exp(-sp/300.)*.27)*pu;
+ vec2 sv=p-(E.xy+vec2(sd.x,-sd.y)*E.z);
+ col+=vec3(1.,.5,.16)*exp(-abs(sv.y+sv.x*.23)/5.)*exp(-abs(sv.x)/260.)*.55*pu;
+ col=1.-exp(-col*1.35);
+ vec2 v=(p-vec2(540.,960.))/vec2(1080.,1920.);
+ col*=1.-.55*dot(v,v)*1.6;
+ col+=(h(gl_FragCoord.xy)-.5)/140.;
+ gl_FragColor=vec4(col,1.);
+}`;
+const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(pr);
+if(gl.getProgramParameter(pr,gl.LINK_STATUS)){
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  const U=n=>gl.getUniformLocation(pr,n),ut=U('t'),uf=U('far'),uE=U('E'),us=U('sunA');
+  draw3=(t,c,e)=>{gl.viewport(0,0,W,H);gl.uniform1f(ut,t);gl.uniform2f(uf,c.x*PAR.far,c.y*PAR.far);
+    gl.uniform3f(uE,e.x,e.y,e.r);gl.uniform1f(us,SUN_A);gl.drawArrays(gl.TRIANGLES,0,3);g.drawImage(glc,0,0)};
+}}
+function backdrop(t,c,e){
+  if(draw3)return draw3(t,c,e);
+  g.fillStyle='#05030a';g.fillRect(0,0,W,H);           // WebGL жоқ құрылғыға қарапайым нұсқа
+  const a=g.createRadialGradient(e.x,e.y,e.r-60,e.x,e.y,e.r+170);
+  a.addColorStop(0,'#0c0712');a.addColorStop(.25,'#ff9a4a');a.addColorStop(.3,'#a03a0c');a.addColorStop(1,'rgba(60,15,5,0)');
+  g.fillStyle=a;g.fillRect(0,0,W,H);
+}
+
+/* ---------- Жарық нүктелер ---------- */
+function sprite(stops,s=128){const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');
+  const r=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);stops.forEach(([o,k])=>r.addColorStop(o,k));x.fillStyle=r;x.fillRect(0,0,s,s);return c}
+const GLOW=sprite([[0,'rgba(255,190,120,1)'],[.15,'rgba(255,130,45,.65)'],[.45,'rgba(255,90,15,.16)'],[1,'rgba(255,70,0,0)']]);
+const STAR=sprite([[0,'rgba(255,255,255,1)'],[.18,'rgba(255,238,220,.85)'],[.4,'rgba(255,190,140,.16)'],[1,'rgba(255,160,90,0)']],64);
+const BOKEH=sprite([[0,'rgba(255,150,70,.55)'],[.7,'rgba(255,120,40,.42)'],[.86,'rgba(255,140,60,.5)'],[1,'rgba(255,90,20,0)']]);
+const spot=(im,x,y,r,a)=>{g.globalAlpha=Math.max(0,Math.min(1,a));g.drawImage(im,x-r,y-r,2*r,2*r)};
+
+const R=rng(11);
+const field=(n,f)=>Array.from({length:n},f);
+// әр жұлдыз өз жолын 6 с ішінде бір рет жүріп өтеді; ұштарында көрінбейді
+const starsFar=field(330,()=>({x:R()*1200-60,y:R()*1450-40,s:2+R()**3*6,a:.35+R()*.65,p:R(),d:26,k:1+(R()*3|0)}));
+const starsMid=field(60,()=>({x:R()*1200-60,y:R()*1450-40,s:5+R()**2*9,a:.5+R()*.5,p:R(),d:80,k:1+(R()*3|0)}));
+const dust=field(26,()=>({y:R()*H,s:2+R()*4,a:.35+R()*.5,p:R(),w:R()}));
+const bok=field(6,(_,i)=>({y:[180,760,1180,1500,1720,1830][i],s:22+R()*38,a:.10+R()*.12,p:i/6+R()*.08,w:R()}));
+function stars(list,t,c,par,e){
+  g.globalCompositeOperation='lighter';
+  for(const s of list){const f=fract(t+s.p);
+    const x=s.x-(f-.5)*s.d+c.x*par,y=s.y+(f-.5)*s.d*.35+c.y*par;
+    const clear=Math.min(1,Math.max(0,(Math.hypot(x-e.x,y-e.y)-e.r-6)/90)); if(!clear)continue;
+    spot(STAR,x,y,s.s,s.a*clear*sin(Math.PI*f)**.7*(.78+.22*S(t,s.k,s.p)));}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+}
+function drift(list,im,t,c,par,m){
+  g.globalCompositeOperation='lighter';
+  for(const s of list){const f=fract(t+s.p);
+    spot(im,lerp(W+m,-m,f)+c.x*par,s.y+(f-.5)*150+18*S(t,1,s.w)+c.y*par,s.s,s.a);}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+}
+
+/* ---------- Спутник (кәдімгі 3D проекция) ---------- */
+function satellite(t,c){
+  const f=fract(t+.40), x=lerp(-390,W+390,f)+c.x*30, y=430-250*f+60*sin(Math.PI*f)+c.y*30, k=lerp(.78,1.02,sin(Math.PI*f));
+  const ax=.62+.28*sin(TAU*f), ay=-.75+1.35*f, az=-.30+.16*sin(TAU*f+1);
+  const pr=([X,Y,Z])=>{let a=X*cos(ay)+Z*sin(ay),b=-X*sin(ay)+Z*cos(ay);
+    let d=Y*cos(ax)-b*sin(ax),z=Y*sin(ax)+b*cos(ax);
+    let u=a*cos(az)-d*sin(az),v=a*sin(az)+d*cos(az);const q=1000/(1000+z);return[u*q,v*q,z]};
+  const poly=(P,fill,st,lw)=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+    if(fill){g.fillStyle=fill;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw;g.stroke()}};
+  const line=(A,B,s,w)=>{A=pr(A);B=pr(B);g.strokeStyle=s;g.lineWidth=w;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()};
+  g.save();g.translate(x,y);
+  // неон із
+  g.globalCompositeOperation='lighter';
+  const tr=g.createLinearGradient(-620,95,0,0);tr.addColorStop(0,'rgba(255,90,10,0)');tr.addColorStop(1,'rgba(255,130,40,.42)');
+  g.strokeStyle=tr;g.lineCap='round';
+  for(const w of[12,5,1.6]){g.lineWidth=w;g.globalAlpha=w>10?.22:w>4?.4:1;g.beginPath();g.moveTo(-620,95);g.quadraticCurveTo(-280,30,0,0);g.stroke()}
+  spot(GLOW,0,0,330,.20);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  g.scale(k,k);g.lineJoin='round';
+  const parts=[];
+  for(const s of[-1,1]){
+    parts.push([pr([s*190,0,0])[2],()=>{
+      line([s*45,0,0],[s*90,0,0],'#2a1c22',11);line([s*45,-3,0],[s*90,-3,0],'#c06a35',3);
+      for(let i=0;i<3;i++){const a=s*(88+i*78),b=s*(88+i*78+72),hh=66;
+        const Q=[[a,-hh,0],[b,-hh,0],[b,hh,0],[a,hh,0]].map(pr);
+        const gr=g.createLinearGradient(Q[0][0],Q[0][1],Q[2][0],Q[2][1]);
+        const gl0=Math.exp(-(((f-.5)*7-s*(i+.6)*.5)**2));  // панель бойымен жүретін жылт
+        gr.addColorStop(0,`rgb(${40+190*gl0|0},${17+92*gl0|0},${26+22*gl0|0})`);gr.addColorStop(1,`rgb(${88+150*gl0|0},${32+62*gl0|0},${20+12*gl0|0})`);
+        poly(Q,gr);
+        for(let j=1;j<3;j++)line([lerp(a,b,j/3),-hh,0],[lerp(a,b,j/3),hh,0],'rgba(255,150,70,.42)',1.3);
+        for(let j=1;j<5;j++)line([a,lerp(-hh,hh,j/5),0],[b,lerp(-hh,hh,j/5),0],'rgba(255,150,70,.42)',1.3);
+        poly(Q,null,'rgba(255,110,25,.28)',8);poly(Q,null,'#ff9a4d',2.4);}
+    }]);}
+  parts.push([0,()=>{
+    const a=46,b=60,d=46,V=[[-a,-b,-d],[a,-b,-d],[a,b,-d],[-a,b,-d],[-a,-b,d],[a,-b,d],[a,b,d],[-a,b,d]].map(pr);
+    [[[0,1,2,3],'#5b4650','#2a1f2b'],[[5,4,7,6],'#5b4650','#2a1f2b'],[[4,0,3,7],'#3a2a34','#1b131e'],[[1,5,6,2],'#ff9b50','#7c3012'],[[4,5,1,0],'#75606a','#41323d'],[[3,2,6,7],'#e06a24','#64240e']]
+    .forEach(([ix,c1,c2],n)=>{const Q=ix.map(i=>V[i]);let ar=0;for(let i=0;i<4;i++){const p=Q[i],q=Q[(i+1)%4];ar+=p[0]*q[1]-q[0]*p[1]}
+      if(ar<=0)return;const gr=g.createLinearGradient(Q[0][0],Q[0][1],Q[2][0],Q[2][1]);gr.addColorStop(0,c1);gr.addColorStop(1,c2);
+      poly(Q,gr,'rgba(255,165,95,.75)',1.8);
+      if(n===0){const I=[[-28,-40],[28,-40],[28,-6],[-28,-6]].map(([u,v])=>pr([u,v,-d-1]));poly(I,'#150d16','#ff8a3a',1.6);
+        for(let i=0;i<3;i++)line([-28,12+i*13,-d-1],[28,12+i*13,-d-1],'rgba(255,150,80,.6)',2);}});
+  }]);
+  parts.push([pr([0,-95,-20])[2],()=>{   // табақша антенна
+    line([0,-58,0],[0,-88,-14],'#6b5560',7);
+    const ring=(r,z)=>field(36,(_,i)=>{const u=TAU*i/36;return pr([r*cos(u),-92+r*.45*sin(u)-z*.5,-24+r*.9*sin(u)-z])});
+    const D=ring(46,0);const gr=g.createLinearGradient(-46,-140,46,-70);gr.addColorStop(0,'#4a3a46');gr.addColorStop(.6,'#a08a90');gr.addColorStop(1,'#ffab66');
+    poly(D,gr,'#ffb27a',2.2);poly(ring(24,-4),'rgba(30,18,28,.45)');
+    line([0,-92,-24],[0,-112,-62],'#ffc79a',2.5);
+  }]);
+  parts.sort((p,q)=>q[0]-p[0]).forEach(p=>p[1]());
+  const bl=Math.max(0,S(t,4))**3, tip=pr([0,-112,-62]);
+  g.globalCompositeOperation='lighter';spot(GLOW,tip[0],tip[1],16+60*bl,.35+.65*bl);
+  g.restore();g.globalAlpha=1;
+}
+
+/* ---------- Астронавт ---------- */
+const mixc=(a,b,f)=>a.map((v,i)=>lerp(v,b[i],f)|0);
+const ramp=(st,f)=>{for(let i=1;i<st.length;i++)if(f<=st[i][0]){const a=st[i-1],b=st[i];return`rgb(${mixc(a[1],b[1],(f-a[0])/(b[0]-a[0]))})`}return`rgb(${st[st.length-1][1]})`};
+const SUIT=[[0,[255,150,72]],[.05,[255,122,38]],[.13,[176,74,38]],[.30,[92,62,76]],[.55,[128,114,134]],[.8,[176,164,182]],[1,[206,196,208]]];
+const DARK=[[0,[255,140,60]],[.05,[238,98,26]],[.14,[110,42,26]],[.32,[38,26,36]],[.7,[62,50,64]],[1,[86,72,88]]];
+const N=96, bake=p=>field(N,(_,i)=>ramp(p,i/(N-1))), cSuit=bake(SUIT), cDark=bake(DARK);
+let L=[0,0];                                             // күн бағыты, дененің өз координатасында
+const pathOf=P=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);
+  if(P.length===3){const m=.55,a=[lerp(P[1][0],P[0][0],m*.6),lerp(P[1][1],P[0][1],m*.6)],b=[lerp(P[1][0],P[2][0],m*.6),lerp(P[1][1],P[2][1],m*.6)];
+    g.lineTo(a[0],a[1]);g.quadraticCurveTo(P[1][0],P[1][1],b[0],b[1])}
+  g.lineTo(P[P.length-1][0],P[P.length-1][1])};
+function tube(P,w,cols=cSuit){                           // көлемді түтік: күн жағы неон, қарсы жағы ашық
+  g.lineCap=g.lineJoin='round';
+  const n=Math.max(8,Math.min(60,w/3|0));
+  for(let i=0;i<n;i++){const f=i/(n-1)*.94,o=-w/2*f*.84;g.save();g.translate(L[0]*o,L[1]*o);
+    pathOf(P);g.strokeStyle=cols[i/(n-1)*(N-1)|0];g.lineWidth=w*(1-f);g.stroke();g.restore()}
+}
+const along=(a,b,f)=>[lerp(a[0],b[0],f),lerp(a[1],b[1],f)];
+function band(a,b,f,w,col,lw,bulge=7){const p=along(a,b,f),an=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  g.save();g.translate(p[0],p[1]);g.rotate(an);g.lineCap='butt';g.strokeStyle=col;g.lineWidth=lw;
+  g.beginPath();g.moveTo(0,-w/2);g.quadraticCurveTo(bulge*2,0,0,w/2);g.stroke();g.restore()}
+function neonBand(a,b,f,w){g.globalCompositeOperation='lighter';band(a,b,f,w,'rgba(255,90,10,.20)',22);band(a,b,f,w,'rgba(255,110,20,.45)',11);
+  g.globalCompositeOperation='source-over';band(a,b,f,w,'#ffa255',5)}
+const step=(p,a,l)=>[p[0]+cos(a)*l,p[1]+sin(a)*l];
+const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+
+function arm(sh,a1,a2,ha,curl,flip){
+  const el=step(sh,a1,122),wr=step(el,a2,108);
+  // саусақтар
+  const pm=step(wr,ha,48);
+  for(let i=0;i<4;i++){const s=(i-1.5),fa=ha+s*.20,k=step(pm,ha+Math.PI/2,s*13),m=step(k,fa,24),e=step(m,fa+curl*flip,19-Math.abs(s)*3);tube([k,m,e],17,cDark)}
+  const th=step(wr,ha,30);tube([th,step(th,ha-flip*1.05,34),step(step(th,ha-flip*1.05,34),ha-flip*.5,16)],19,cDark);
+  tube([step(wr,ha,4),pm],52,cDark);
+  tube([sh,el,wr],80);
+  for(const f of[.72,.86])band(sh,el,f,66,'rgba(38,22,34,.38)',4);
+  for(const f of[.16,.30])band(el,wr,f,66,'rgba(38,22,34,.38)',4);
+  neonBand(sh,el,.42,76);band(el,wr,.93,80,'#251923',15);band(el,wr,.98,80,'#ff8a3a',3);
+}
+function leg(hp,a1,a2,fa){
+  const kn=step(hp,a1,150),an=step(kn,a2,140),toe=step(an,fa,66),heel=step(an,fa+Math.PI,14);
+  const sl=step([0,0],a2,48);
+  tube([[heel[0]+sl[0],heel[1]+sl[1]],[toe[0]+sl[0],toe[1]+sl[1]]],56,cDark);
+  tube([hp,kn,an],100);
+  for(const f of[.74,.87])band(hp,kn,f,84,'rgba(38,22,34,.38)',5);
+  for(const f of[.12,.24])band(kn,an,f,84,'rgba(38,22,34,.38)',5);
+  neonBand(hp,kn,.5,95);band(kn,an,.86,98,'#251923',18);band(kn,an,.93,98,'#ff8a3a',3.5);
+}
+function astronaut(t,c){
+  const x=520+16*S(t,1,.1)+c.x*PAR.near*.6, y=905+30*S(t,1,.3)+c.y*PAR.near*.35, rot=-.15+.075*S(t,1,.02), sc=1.13;
+  const la=.95;L=[cos(la-rot),sin(la-rot)];
+  const toW=(px,py)=>[x+sc*(px*cos(rot)-py*sin(rot)),y+sc*(px*sin(rot)+py*cos(rot))];
+  // кабель
+  const A=toW(-140,70),pts=[];
+  for(let i=0;i<=60;i++){const u=i/60;pts.push([lerp(A[0],-90,u)+34*sin(Math.PI*u)*S(t,1,-u*.9),lerp(A[1],1210,u**1.4)+120*sin(Math.PI*u)+30*sin(Math.PI*u)*S(t,1,.25-u*1.1)])}
+  const cable=(s,w)=>{g.strokeStyle=s;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+  g.globalCompositeOperation='lighter';cable('rgba(255,90,10,.10)',30);cable('rgba(255,100,20,.22)',15);
+  g.globalCompositeOperation='source-over';cable('#c24d12',7);cable('#ffb070',2.6);
+
+  g.save();g.translate(x,y);
+  g.globalCompositeOperation='lighter';spot(GLOW,60,60,620,.20);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  g.rotate(rot);g.scale(sc,sc);
+  // арқа жүгі
+  tube([[-72,-88],[-72,72]],176,cDark);
+  tube([[-118,-150],[-60,-158]],34,cDark);
+  neonBand([-150,-60],[-150,60],.3,30);neonBand([-150,-60],[-150,60],.6,30);
+  // артқы қол мен аяқ
+  arm([-88,-78],2.62+.10*S(t,1,.15),4.05+.16*S(t,1,.30),4.35+.2*S(t,1,.42),.55,1);
+  leg([-44,112],1.86+.09*S(t,1,.55),2.45+.13*S(t,1,.70),1.75+.1*S(t,1,.8));
+  leg([46,112],1.12+.09*S(t,1,.05),1.98+.13*S(t,1,.20),1.12+.1*S(t,1,.3));
+  // дене
+  tube([[0,-62],[0,78]],212);
+  band([0,-120],[0,180],.80,206,'#251923',24,10);band([0,-120],[0,180],.835,206,'#ff8a3a',3.5,10);
+  for(const f of[.66,.71])band([0,-120],[0,180],f,190,'rgba(38,22,34,.3)',4,10);
+  // шлангтар
+  for(const s of[-1,1]){const P=[[s*34,14],[s*92,40],[s*98,-58]];pathOf(P);g.lineCap='round';g.strokeStyle='#1d131c';g.lineWidth=20;g.stroke();g.strokeStyle='#8a4a30';g.lineWidth=12;g.stroke();g.strokeStyle='rgba(255,165,95,.75)';g.lineWidth=3;g.stroke()}
+  // кеуде блогы
+  rr(-52,-32,104,82,15);let q=g.createLinearGradient(-52,-32,52,50);q.addColorStop(0,'#4a3a48');q.addColorStop(1,'#1a1119');g.fillStyle=q;g.fill();g.strokeStyle='#ff9448';g.lineWidth=2.6;g.stroke();
+  rr(-38,-19,44,27,6);g.fillStyle='#120a10';g.fill();
+  g.strokeStyle='#ff9a50';g.lineWidth=2.6;g.beginPath();for(let i=0;i<=34;i++){const u=i/34,v=-5+7*sin(u*13-TAU*3*t)*sin(Math.PI*u);i?g.lineTo(-34+u*36,v):g.moveTo(-34,v)}g.stroke();
+  for(let i=0;i<3;i++){const b=.35+.65*Math.max(0,S(t,2,i/3));g.globalCompositeOperation='lighter';spot(GLOW,-26+i*26,31,20,b);spot(STAR,-26+i*26,31,10,b);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  g.fillStyle='#ff7a24';rr(20,-19,18,27,5);g.fill();
+  // алдыңғы қол — спутникке қарай созылған
+  arm([90,-80],-.42+.11*S(t,1,.40),-.98+.17*S(t,1,.55),-.95+.24*S(t,1,.66),-.35,-1);
+  // шлем
+  const hx=8+3*S(t,1,.6),hy=-212+3*S(t,1,.7);
+  g.save();g.translate(0,-134);g.scale(1,.34);tube([[-22,0],[22,0]],140,cDark);g.restore();
+  g.save();g.translate(hx,hy);g.rotate(.06+.05*S(t,1,.5));
+  tube([[-.5,0],[.5,0]],226);
+  tube([[-108,4],[-108,26]],36,cDark);
+  g.save();g.beginPath();g.ellipse(14,4,88,76,0,0,TAU);g.fillStyle='#1c121b';g.fill();g.clip();
+  q=g.createLinearGradient(-20,-80,34,84);q.addColorStop(0,'#0c0710');q.addColorStop(.45,'#2a1018');q.addColorStop(.75,'#8e350f');q.addColorStop(1,'#ff9c48');g.fillStyle=q;g.fillRect(-90,-90,200,190);
+  // визордағы Жер шағылысы
+  g.beginPath();g.ellipse(112,150,190,150,-.5,0,TAU);g.fillStyle='#0d1020';g.fill();
+  g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,110,25,.3)';g.lineWidth=15;g.stroke();g.strokeStyle='#ffb575';g.lineWidth=3.2;g.stroke();
+  spot(GLOW,58,1,66,.95);spot(STAR,58,1,20,1);
+  const sf=fract(t+.40);spot(GLOW,lerp(-90,120,sf),-24-22*sin(Math.PI*sf),15,.9);spot(STAR,lerp(-90,120,sf),-24-22*sin(Math.PI*sf),7,1);   // спутник шағылысы
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  g.lineCap='round';g.strokeStyle='rgba(255,238,226,.30)';g.lineWidth=13;g.beginPath();g.ellipse(14,4,68,57,0,3.45,4.25);g.stroke();g.lineWidth=9;g.beginPath();g.ellipse(14,4,68,57,0,4.45,4.62);g.stroke();
+  g.restore();
+  g.beginPath();g.ellipse(14,4,88,76,0,0,TAU);
+  g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,95,15,.25)';g.lineWidth=16;g.stroke();
+  g.globalCompositeOperation='source-over';g.strokeStyle='#ff9a50';g.lineWidth=4.5;g.stroke();
+  g.restore();
+  g.restore();g.globalAlpha=1;
+}
+
+function render(t){
+  t=fract(t);const c=cam(t),e={x:EARTH.x+c.x*PAR.mid,y:EARTH.y+c.y*PAR.mid*.5,r:EARTH.r};
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  backdrop(t,c,e);                          // 1-қабат: алыс ғарыш (Жер де осы өтуде салынады, өз жылжуымен)
+  stars(starsFar,t,c,PAR.far,e);
+  stars(starsMid,t,c,PAR.mid,e);            // 2-қабат: Жер, жақын жұлдыздар, спутник
+  satellite(t,c);
+  drift(dust,GLOW,t,c,PAR.near,30);         // 3-қабат: астронавт, шаң, боке
+  astronaut(t,c);
+  drift(bok,BOKEH,t,c,PAR.near*1.6,170);
+}
+window.renderFrame=render;window.LOOP_MS=DURATION;
+if(!/[?&]still/.test(location.search))requestAnimationFrame(function f(now){render(now/DURATION);requestAnimationFrame(f)});
+</script>
+</body>
+</html>
