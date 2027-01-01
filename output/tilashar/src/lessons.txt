@@ -1,0 +1,360 @@
+# Танысу|Знакомство
+hello|hola|сәлем|привет
+name|nombre|есім|имя
+friend|amigo|дос|друг
+person|persona|адам|человек
+city|ciudad|қала|город
+country|país|ел|страна
+language|idioma|тіл|язык
+yes|sí|иә|да
+no|no|жоқ|нет
+thank you|gracias|рақмет|спасибо
+please|por favor|өтінемін|пожалуйста
+goodbye|adiós|сау болыңыз|до свидания
+> What is your name?|¿Cómo te llamas?|Сенің атың кім?|Как тебя зовут?
+> My name is Dana.|Me llamo Dana.|Менің атым Дана.|Меня зовут Дана.
+> Where are you from?|¿De dónde eres?|Сен қай жерденсің?|Ты откуда?
+> I am from Almaty.|Soy de Almaty.|Мен Алматыданмын.|Я из Алматы.
+> Nice to meet you.|Mucho gusto.|Танысқаныма қуаныштымын.|Приятно познакомиться.
+# Бүгінгі жұмыс|Задача на сегодня
+work|trabajo|жұмыс|работа
+computer|ordenador|компьютер|компьютер
+task|tarea|тапсырма|задача
+new|nuevo|жаңа|новый
+program|programa|бағдарлама|программа
+to test|probar|сынау|тестировать
+to write|escribir|жазу|писать
+to help|ayudar|көмектесу|помогать
+mistake|error|қате|ошибка
+now|ahora|қазір|сейчас
+today|hoy|бүгін|сегодня
+ready|listo|дайын|готовый
+> What are you working on now?|¿En qué estás trabajando ahora?|Қазір немен айналысып жатырсыз?|Над чем вы сейчас работаете?
+> I am testing a new function.|Estoy probando una nueva función.|Мен жаңа мүмкіндікті сынап жатырмын.|Я тестирую новую функцию.
+> The program is ready.|El programa está listo.|Бағдарлама дайын.|Программа готова.
+> There is a mistake here.|Aquí hay un error.|Мұнда қате бар.|Здесь есть ошибка.
+> Can you help me?|¿Puedes ayudarme?|Маған көмектесе аласың ба?|Ты можешь мне помочь?
+# Отбасы|Семья
+family|familia|отбасы|семья
+mother|madre|ана|мать
+father|padre|әке|отец
+older brother|hermano mayor|аға|старший брат
+older sister|hermana mayor|әпке|старшая сестра
+son|hijo|ұл|сын
+daughter|hija|қыз|дочь
+child|niño|бала|ребёнок
+grandmother|abuela|әже|бабушка
+grandfather|abuelo|ата|дедушка
+home|casa|үй|дом
+to love|amar|жақсы көру|любить
+> Do you have children?|¿Tienes hijos?|Сенің балаларың бар ма?|У тебя есть дети?
+> I have two children.|Tengo dos hijos.|Менің екі балам бар.|У меня двое детей.
+> My mother is at home.|Mi madre está en casa.|Менің анам үйде.|Моя мама дома.
+> My grandfather lives in the village.|Mi abuelo vive en el pueblo.|Менің атам ауылда тұрады.|Мой дедушка живёт в деревне.
+> I love my family.|Amo a mi familia.|Мен отбасымды жақсы көремін.|Я люблю свою семью.
+# Сандар мен уақыт|Числа и время
+one|uno|бір|один
+two|dos|екі|два
+three|tres|үш|три
+five|cinco|бес|пять
+ten|diez|он|десять
+hundred|cien|жүз|сто
+hour|hora|сағат|час
+minute|minuto|минут|минута
+morning|mañana|таң|утро
+evening|noche|кеш|вечер
+week|semana|апта|неделя
+year|año|жыл|год
+> What time is it?|¿Qué hora es?|Сағат неше?|Который час?
+> It is ten o'clock.|Son las diez.|Сағат он.|Десять часов.
+> How old are you?|¿Cuántos años tienes?|Сен нешедесің?|Сколько тебе лет?
+> I wake up at seven.|Me despierto a las siete.|Мен сағат жетіде оянамын.|Я просыпаюсь в семь.
+> We have five minutes.|Tenemos cinco minutos.|Бізде бес минут бар.|У нас есть пять минут.
+# Тамақ|Еда
+bread|pan|нан|хлеб
+meat|carne|ет|мясо
+milk|leche|сүт|молоко
+tea|té|шай|чай
+water|agua|су|вода
+apple|manzana|алма|яблоко
+rice|arroz|күріш|рис
+salt|sal|тұз|соль
+sugar|azúcar|қант|сахар
+to eat|comer|жеу|есть
+to drink|beber|ішу|пить
+delicious|delicioso|дәмді|вкусный
+> What do you want to eat?|¿Qué quieres comer?|Не жегің келеді?|Что ты хочешь поесть?
+> I want to drink tea.|Quiero beber té.|Менің шай ішкім келеді.|Я хочу выпить чаю.
+> This meat is delicious.|Esta carne está deliciosa.|Мына ет дәмді екен.|Это мясо вкусное.
+> I do not eat sugar.|No como azúcar.|Мен қант жемеймін.|Я не ем сахар.
+> Give me some water, please.|Dame agua, por favor.|Маған су беріңізші.|Дайте мне воды, пожалуйста.
+# Кафеде|В кафе
+coffee|café|кофе|кофе
+menu|menú|мәзір|меню
+bill|cuenta|есепшот|счёт
+table|mesa|үстел|стол
+spoon|cuchara|қасық|ложка
+soup|sopa|сорпа|суп
+hot|caliente|ыстық|горячий
+cold|frío|суық|холодный
+sweet|dulce|тәтті|сладкий
+to order|pedir|тапсырыс беру|заказывать
+to pay|pagar|төлеу|платить
+waiter|camarero|даяшы|официант
+> What would you like?|¿Qué desea?|Не қалайсыз?|Что вы желаете?
+> One coffee without sugar, please.|Un café sin azúcar, por favor.|Қантсыз бір кофе беріңізші.|Один кофе без сахара, пожалуйста.
+> Is this table free?|¿Está libre esta mesa?|Бұл үстел бос па?|Этот стол свободен?
+> The soup is cold.|La sopa está fría.|Сорпа суық.|Суп холодный.
+> Can I pay by card?|¿Puedo pagar con tarjeta?|Картамен төлеуге бола ма?|Можно заплатить картой?
+# Дүкенде|В магазине
+shop|tienda|дүкен|магазин
+price|precio|баға|цена
+money|dinero|ақша|деньги
+expensive|caro|қымбат|дорогой
+cheap|barato|арзан|дешёвый
+clothes|ropa|киім|одежда
+shoes|zapatos|аяқ киім|обувь
+big|grande|үлкен|большой
+small|pequeño|кішкентай|маленький
+to buy|comprar|сатып алу|покупать
+to sell|vender|сату|продавать
+discount|descuento|жеңілдік|скидка
+> How much does it cost?|¿Cuánto cuesta?|Бұл қанша тұрады?|Сколько это стоит?
+> It costs a hundred tenge.|Cuesta cien tenges.|Бұл жүз теңге тұрады.|Это стоит сто тенге.
+> It is too expensive.|Es demasiado caro.|Бұл тым қымбат.|Это слишком дорого.
+> Do you have a bigger size?|¿Tiene una talla más grande?|Үлкенірек өлшемі бар ма?|У вас есть размер побольше?
+> I will buy this one.|Voy a comprar este.|Мен мынаны аламын.|Я куплю это.
+# Қала мен жол|Город и дорога
+street|calle|көше|улица
+road|camino|жол|дорога
+car|coche|көлік|машина
+bus|autobús|автобус|автобус
+airport|aeropuerto|әуежай|аэропорт
+hotel|hotel|қонақүй|гостиница
+near|cerca|жақын|близко
+far|lejos|алыс|далеко
+left|izquierda|сол жақ|лево
+right|derecha|оң жақ|право
+to go|ir|бару|идти
+to stop|parar|тоқтау|останавливаться
+> Where is the hotel?|¿Dónde está el hotel?|Қонақүй қайда?|Где гостиница?
+> The hotel is near the airport.|El hotel está cerca del aeropuerto.|Қонақүй әуежайға жақын.|Гостиница рядом с аэропортом.
+> Turn left, please.|Gire a la izquierda, por favor.|Солға бұрылыңызшы.|Поверните налево, пожалуйста.
+> We are going to the city.|Vamos a la ciudad.|Біз қалаға бара жатырмыз.|Мы едем в город.
+> The bus stops here.|El autobús para aquí.|Автобус осында тоқтайды.|Автобус останавливается здесь.
+# Үй ішінде|Дома
+room|habitación|бөлме|комната
+door|puerta|есік|дверь
+window|ventana|терезе|окно
+key|llave|кілт|ключ
+kitchen|cocina|ас үй|кухня
+bed|cama|төсек|кровать
+chair|silla|орындық|стул
+phone|teléfono|телефон|телефон
+to open|abrir|ашу|открывать
+to close|cerrar|жабу|закрывать
+to sleep|dormir|ұйықтау|спать
+clean|limpio|таза|чистый
+> Where are my keys?|¿Dónde están mis llaves?|Менің кілттерім қайда?|Где мои ключи?
+> The keys are on the table.|Las llaves están en la mesa.|Кілттер үстелдің үстінде.|Ключи на столе.
+> Open the window, please.|Abre la ventana, por favor.|Терезені ашшы.|Открой окно, пожалуйста.
+> There are three rooms in the house.|Hay tres habitaciones en la casa.|Үйде үш бөлме бар.|В доме три комнаты.
+> The child is sleeping.|El niño está durmiendo.|Бала ұйықтап жатыр.|Ребёнок спит.
+# Менің күнім|Мой день
+day|día|күн|день
+to get up|levantarse|тұру|вставать
+to wash|lavar|жуу|мыть
+breakfast|desayuno|таңғы ас|завтрак
+lunch|almuerzo|түскі ас|обед
+to rest|descansar|демалу|отдыхать
+always|siempre|әрқашан|всегда
+often|a menudo|жиі|часто
+sometimes|a veces|кейде|иногда
+never|nunca|ешқашан|никогда
+early|temprano|ерте|рано
+late|tarde|тым кеш|поздно
+> What do you do in the morning?|¿Qué haces por la mañana?|Таңертең не істейсің?|Что ты делаешь утром?
+> I always drink coffee in the morning.|Siempre bebo café por la mañana.|Мен таңертең әрқашан кофе ішемін.|Я всегда пью кофе утром.
+> She gets up early.|Ella se levanta temprano.|Ол ерте тұрады.|Она встаёт рано.
+> Sometimes I work at home.|A veces trabajo en casa.|Кейде мен үйде жұмыс істеймін.|Иногда я работаю дома.
+> He never rests.|Él nunca descansa.|Ол ешқашан демалмайды.|Он никогда не отдыхает.
+# Ауа райы|Погода
+weather|tiempo|ауа райы|погода
+sun|sol|күн көзі|солнце
+rain|lluvia|жаңбыр|дождь
+snow|nieve|қар|снег
+wind|viento|жел|ветер
+winter|invierno|қыс|зима
+spring|primavera|көктем|весна
+summer|verano|жаз|лето
+autumn|otoño|күз|осень
+sky|cielo|аспан|небо
+warm|cálido|жылы|тёплый
+tomorrow|mañana|ертең|завтра
+> What is the weather like today?|¿Qué tiempo hace hoy?|Бүгін ауа райы қандай?|Какая сегодня погода?
+> It is raining today.|Hoy está lloviendo.|Бүгін жаңбыр жауып тұр.|Сегодня идёт дождь.
+> Winter is cold here.|Aquí el invierno es frío.|Мұнда қыс суық.|Зима здесь холодная.
+> It will be warm tomorrow.|Mañana hará calor.|Ертең жылы болады.|Завтра будет тепло.
+> I like summer.|Me gusta el verano.|Маған жаз ұнайды.|Мне нравится лето.
+# Денсаулық|Здоровье
+head|cabeza|бас|голова
+hand|mano|қол|рука
+leg|pierna|аяқ|нога
+eye|ojo|көз|глаз
+heart|corazón|жүрек|сердце
+doctor|médico|дәрігер|врач
+medicine|medicina|дәрі|лекарство
+sick|enfermo|ауру|больной
+healthy|sano|дені сау|здоровый
+pain|dolor|ауырсыну|боль
+tired|cansado|шаршаған|уставший
+hospital|hospital|аурухана|больница
+> What hurts?|¿Qué le duele?|Қай жеріңіз ауырады?|Что у вас болит?
+> My head hurts.|Me duele la cabeza.|Менің басым ауырып тұр.|У меня болит голова.
+> I need a doctor.|Necesito un médico.|Маған дәрігер керек.|Мне нужен врач.
+> Take this medicine.|Tome esta medicina.|Мына дәріні ішіңіз.|Примите это лекарство.
+> I am very tired.|Estoy muy cansado.|Мен қатты шаршадым.|Я очень устал.
+# Оқу|Учёба
+school|escuela|мектеп|школа
+teacher|profesor|мұғалім|учитель
+student|estudiante|оқушы|ученик
+book|libro|кітап|книга
+lesson|lección|сабақ|урок
+word|palabra|сөз|слово
+question|pregunta|сұрақ|вопрос
+answer|respuesta|жауап|ответ
+to read|leer|оқу|читать
+to understand|entender|түсіну|понимать
+easy|fácil|оңай|лёгкий
+difficult|difícil|қиын|трудный
+> Do you understand this word?|¿Entiendes esta palabra?|Бұл сөзді түсінесің бе?|Ты понимаешь это слово?
+> I do not understand the question.|No entiendo la pregunta.|Мен сұрақты түсінбеймін.|Я не понимаю вопрос.
+> The lesson was easy.|La lección fue fácil.|Сабақ оңай болды.|Урок был лёгким.
+> She is reading a book.|Ella está leyendo un libro.|Ол кітап оқып отыр.|Она читает книгу.
+> Repeat, please.|Repita, por favor.|Қайталаңызшы.|Повторите, пожалуйста.
+# Кеше не болды|Что было вчера
+yesterday|ayer|кеше|вчера
+to see|ver|көру|видеть
+to come|venir|келу|приходить
+to take|tomar|алу|брать
+to find|encontrar|табу|находить
+to forget|olvidar|ұмыту|забывать
+story|historia|әңгіме|история
+film|película|фильм|фильм
+guest|invitado|қонақ|гость
+before|antes|бұрын|раньше
+after|después|кейін|после
+interesting|interesante|қызықты|интересный
+> What did you do yesterday?|¿Qué hiciste ayer?|Кеше не істедің?|Что ты делал вчера?
+> I watched an interesting film.|Vi una película interesante.|Мен қызықты фильм көрдім.|Я посмотрел интересный фильм.
+> Guests came to us yesterday.|Ayer vinieron invitados.|Кеше бізге қонақтар келді.|Вчера к нам пришли гости.
+> I forgot my phone at home.|Olvidé mi teléfono en casa.|Мен телефонымды үйде ұмытып кеттім.|Я забыл телефон дома.
+> We found a good hotel.|Encontramos un buen hotel.|Біз жақсы қонақүй таптық.|Мы нашли хорошую гостиницу.
+# Жоспарлар|Планы
+plan|plan|жоспар|план
+dream|sueño|арман|мечта
+holiday|fiesta|мереке|праздник
+ticket|billete|билет|билет
+to travel|viajar|саяхаттау|путешествовать
+to begin|empezar|бастау|начинать
+to finish|terminar|аяқтау|заканчивать
+to learn|aprender|үйрену|учить
+month|mes|ай|месяц
+soon|pronto|жақында|скоро
+together|juntos|бірге|вместе
+maybe|quizás|мүмкін|может быть
+> What are your plans for tomorrow?|¿Qué planes tienes para mañana?|Ертеңге қандай жоспарың бар?|Какие у тебя планы на завтра?
+> Tomorrow I will finish the task.|Mañana terminaré la tarea.|Ертең мен тапсырманы аяқтаймын.|Завтра я закончу задачу.
+> We will travel together.|Viajaremos juntos.|Біз бірге саяхаттаймыз.|Мы будем путешествовать вместе.
+> I want to learn a new language.|Quiero aprender un nuevo idioma.|Менің жаңа тіл үйренгім келеді.|Я хочу выучить новый язык.
+> Maybe he will come soon.|Quizás venga pronto.|Мүмкін, ол жақында келер.|Может быть, он скоро придёт.
+# Мінез бен сезім|Характер и чувства
+happy|feliz|бақытты|счастливый
+sad|triste|мұңды|грустный
+kind|amable|мейірімді|добрый
+strong|fuerte|күшті|сильный
+smart|inteligente|ақылды|умный
+beautiful|hermoso|әдемі|красивый
+angry|enfadado|ашулы|злой
+to laugh|reír|күлу|смеяться
+to cry|llorar|жылау|плакать
+to think|pensar|ойлау|думать
+to know|saber|білу|знать
+truth|verdad|шындық|правда
+> How are you?|¿Cómo estás?|Қалың қалай?|Как дела?
+> I am happy today.|Hoy estoy feliz.|Мен бүгін бақыттымын.|Я сегодня счастлив.
+> My friend is very kind.|Mi amigo es muy amable.|Менің досым өте мейірімді.|Мой друг очень добрый.
+> Why are you sad?|¿Por qué estás triste?|Неге мұңайып отырсың?|Почему ты грустный?
+> I think it is true.|Creo que es verdad.|Менің ойымша, бұл шындық.|Я думаю, это правда.
+# Байланыс және интернет|Связь и интернет
+internet|internet|ғаламтор|интернет
+message|mensaje|хабарлама|сообщение
+photo|foto|сурет|фото
+password|contraseña|құпиясөз|пароль
+page|página|бет|страница
+to send|enviar|жіберу|отправлять
+to call|llamar|қоңырау шалу|звонить
+to search|buscar|іздеу|искать
+to download|descargar|жүктеу|скачивать
+to work|trabajar|жұмыс істеу|работать
+fast|rápido|жылдам|быстрый
+slow|lento|баяу|медленный
+> Why is the internet not working?|¿Por qué no funciona internet?|Ғаламтор неге жұмыс істемейді?|Почему не работает интернет?
+> I forgot my password.|Olvidé mi contraseña.|Мен құпиясөзімді ұмытып қалдым.|Я забыл свой пароль.
+> Send me a message.|Envíame un mensaje.|Маған хабарлама жібер.|Отправь мне сообщение.
+> I will call you later.|Te llamaré más tarde.|Мен саған кейін қоңырау шаламын.|Я позвоню тебе позже.
+> The internet is slow today.|Internet está lento hoy.|Бүгін ғаламтор баяу.|Сегодня интернет медленный.
+# Кездесу және іс|Встречи и дела
+meeting|reunión|жиналыс|совещание
+office|oficina|кеңсе|офис
+colleague|colega|әріптес|коллега
+client|cliente|клиент|клиент
+contract|contrato|келісімшарт|договор
+company|empresa|компания|компания
+important|importante|маңызды|важный
+to discuss|discutir|талқылау|обсуждать
+to decide|decidir|шешу|решать
+to wait|esperar|күту|ждать
+time|el tiempo|уақыт|время
+result|resultado|нәтиже|результат
+> When does the meeting start?|¿Cuándo empieza la reunión?|Жиналыс қашан басталады?|Когда начинается совещание?
+> The meeting starts in an hour.|La reunión empieza en una hora.|Жиналыс бір сағаттан кейін басталады.|Совещание начинается через час.
+> We have to discuss the contract.|Tenemos que discutir el contrato.|Біз келісімшартты талқылауымыз керек.|Мы должны обсудить договор.
+> The client is waiting for an answer.|El cliente está esperando una respuesta.|Клиент жауап күтіп отыр.|Клиент ждёт ответа.
+> This is a very important question.|Es una pregunta muy importante.|Бұл өте маңызды сұрақ.|Это очень важный вопрос.
+# Табиғат|Природа
+mountain|montaña|тау|гора
+river|río|өзен|река
+lake|lago|көл|озеро
+steppe|estepa|дала|степь
+tree|árbol|ағаш|дерево
+flower|flor|гүл|цветок
+horse|caballo|жылқы|лошадь
+dog|perro|ит|собака
+cat|gato|мысық|кошка
+bird|pájaro|құс|птица
+star|estrella|жұлдыз|звезда
+earth|tierra|жер|земля
+> Have you ever been to the mountains?|¿Has estado alguna vez en las montañas?|Сен тауда болып көрдің бе?|Ты когда-нибудь был в горах?
+> Yes, I have been there twice.|Sí, he estado allí dos veces.|Иә, мен онда екі рет болдым.|Да, я был там два раза.
+> The steppe is bigger than the city.|La estepa es más grande que la ciudad.|Дала қаладан үлкен.|Степь больше города.
+> The horse is drinking water.|El caballo está bebiendo agua.|Жылқы су ішіп тұр.|Лошадь пьёт воду.
+> There are many stars in the sky.|Hay muchas estrellas en el cielo.|Аспанда жұлдыз көп.|На небе много звёзд.
+# Пікір айту|Своё мнение
+opinion|opinión|пікір|мнение
+idea|idea|ой|идея
+problem|problema|мәселе|проблема
+good|bueno|жақсы|хороший
+bad|malo|жаман|плохой
+correct|correcto|дұрыс|правильный
+because|porque|өйткені|потому что
+if|si|егер|если
+but|pero|бірақ|но
+to agree|estar de acuerdo|келісу|соглашаться
+to change|cambiar|өзгерту|менять
+life|vida|өмір|жизнь
+> What do you think?|¿Qué piensas?|Сен қалай ойлайсың?|Что ты думаешь?
+> I agree with you.|Estoy de acuerdo contigo.|Мен сенімен келісемін.|Я с тобой согласен.
+> It is a good idea, but it is expensive.|Es una buena idea, pero es cara.|Бұл жақсы ой, бірақ қымбат.|Это хорошая идея, но дорогая.
+> If I have time, I will come.|Si tengo tiempo, vendré.|Егер уақытым болса, келемін.|Если будет время, я приду.
+> I do not agree because it is not true.|No estoy de acuerdo porque no es verdad.|Мен келіспеймін, өйткені бұл шындық емес.|Я не согласен, потому что это неправда.
